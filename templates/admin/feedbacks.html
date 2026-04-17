@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Feedbacks — LifeFlow{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <h1>💬 User Feedbacks</h1>
+    <p class="sub">{{ feedbacks|length }} feedback(s) submitted</p>
+  </div>
+
+  {% if feedbacks %}
+  <div class="fb-grid">
+    {% for f in feedbacks %}
+    <div class="fb-card">
+      <div class="fb-top">
+        <div>
+          <span class="fb-user">{{ f.username }}</span>
+          <span class="fb-role">({{ f.role }})</span>
+        </div>
+        <div class="fb-stars">
+          {% for i in range(f.rating or 0) %}⭐{% endfor %}
+        </div>
+      </div>
+      <h4>{{ f.subject }}</h4>
+      <p>{{ f.message }}</p>
+      <small>{{ f.created_at[:10] }}</small>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="es-icon">💬</div>
+    <h3>No feedbacks yet</h3>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

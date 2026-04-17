@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Manage Hospitals — LifeFlow{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <h1>🏥 All Hospitals</h1>
+    <p class="sub">{{ hospitals|length }} hospital(s) registered</p>
+  </div>
+
+  {% if hospitals %}
+  <div class="section-card">
+    <table class="tbl">
+      <thead>
+        <tr><th>#</th><th>Hospital Name</th><th>Contact Person</th><th>Email</th><th>Phone</th><th>City</th><th>PIN Code</th><th>License No.</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for h in hospitals %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><strong>{{ h.hospital_name }}</strong></td>
+          <td>{{ h.contact_person or '—' }}</td>
+          <td>{{ h.email }}</td>
+          <td>{{ h.phone or '—' }}</td>
+          <td>{{ h.city }}</td>
+          <td><code>{{ h.pin_code }}</code></td>
+          <td><code>{{ h.license_no or '—' }}</code></td>
+          <td>
+            <a href="{{ url_for('admin_delete_user', user_id=h.user_id) }}"
+               class="btn btn-sm btn-danger"
+               onclick="return confirm('Delete this hospital? This cannot be undone.')">Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="es-icon">🏥</div>
+    <h3>No hospitals registered yet</h3>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

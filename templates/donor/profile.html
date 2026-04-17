@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Donor Profile — LifeFlow{% endblock %}
+{% block content %}
+<div class="form-page">
+  <h2>Donor Profile</h2>
+  <p class="sub">Your PIN code determines which blood requests you will be matched to.</p>
+
+  <form method="POST" class="form-card">
+    <div class="frow">
+      <div class="fgroup">
+        <label>Full Name *</label>
+        <input type="text" name="full_name" class="finput" value="{{ donor.full_name if donor else '' }}" required/>
+      </div>
+      <div class="fgroup">
+        <label>Blood Group *</label>
+        <select name="blood_group" class="finput" required>
+          {% for bg in blood_groups %}
+          <option value="{{ bg }}" {{ 'selected' if donor and donor.blood_group == bg }}>{{ bg }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="frow">
+      <div class="fgroup">
+        <label>Age</label>
+        <input type="number" name="age" class="finput" min="18" max="65"
+               value="{{ donor.age if donor else '' }}" placeholder="18–65"/>
+      </div>
+      <div class="fgroup">
+        <label>Gender</label>
+        <select name="gender" class="finput">
+          <option value="">Select</option>
+          <option {{ 'selected' if donor and donor.gender == 'Male' }}>Male</option>
+          <option {{ 'selected' if donor and donor.gender == 'Female' }}>Female</option>
+          <option {{ 'selected' if donor and donor.gender == 'Other' }}>Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <label>Phone Number *</label>
+      <input type="tel" name="phone" class="finput" value="{{ donor.phone if donor else '' }}"
+             placeholder="Required for SMS alerts" required/>
+    </div>
+
+    <div class="pin-block">
+      <div class="pin-block-title">Location — used for donor matching</div>
+      <div class="frow">
+        <div class="fgroup">
+          <label>City *</label>
+          <input type="text" name="city" class="finput" value="{{ donor.city if donor else '' }}" required placeholder="e.g. Chennai"/>
+        </div>
+        <div class="fgroup">
+          <label>State</label>
+          <input type="text" name="state" class="finput" value="{{ donor.state if donor else '' }}" placeholder="e.g. Tamil Nadu"/>
+        </div>
+      </div>
+      <div class="fgroup">
+        <label>PIN Code *</label>
+        <input type="text" name="pin_code" class="finput pin-input"
+               value="{{ donor.pin_code if donor else '' }}"
+               required pattern="\d{6}" placeholder="6-digit PIN" maxlength="6"/>
+      </div>
+      <p class="pin-hint">Only blood requests in your PIN code will be shown to you. Your phone number is required to receive SMS alerts.</p>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save Profile</button>
+      <a href="{{ url_for('donor_dashboard') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

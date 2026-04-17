@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Feedback — LifeFlow{% endblock %}
+{% block content %}
+<div class="form-page">
+  <h2>💬 Submit Feedback</h2>
+  <p class="sub">Help us improve LifeFlow for everyone.</p>
+  <form method="POST" class="form-card">
+    <div class="fgroup">
+      <label>Subject *</label>
+      <input type="text" name="subject" class="finput" required placeholder="What's this about?"/>
+    </div>
+    <div class="fgroup">
+      <label>Message *</label>
+      <textarea name="message" class="finput" rows="5" required placeholder="Share your experience, suggestions..."></textarea>
+    </div>
+    <div class="fgroup">
+      <label>Rating</label>
+      <div class="star-row">
+        {% for i in [1,2,3,4,5] %}
+        <label class="star">
+          <input type="radio" name="rating" value="{{ i }}" {{ 'checked' if i == 5 }}/>
+          <span>⭐</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Submit Feedback</button>
+      <a href="{{ url_for('donor_dashboard') }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

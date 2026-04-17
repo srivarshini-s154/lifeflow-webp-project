@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% set unread_count = unread %}
+{% block title %}Donor Dashboard — LifeFlow{% endblock %}
+{% block content %}
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h1>Welcome, {{ session.username }}</h1>
+      <p class="sub">PIN: <strong>{{ donor.pin_code if donor else '—' }}</strong></p>
+    </div>
+    {% if unread > 0 %}
+    <a href="{{ url_for('donor_notifications') }}" class="notif-btn">{{ unread }} new notification{{ 's' if unread != 1 }}</a>
+    {% endif %}
+  </div>
+
+  {% if not donor %}
+  <div class="alert alert-warning">
+    Your profile is incomplete.
+    <a href="{{ url_for('donor_profile') }}"><strong>Complete it now</strong></a>
+  </div>
+
+  {% else %}
+
+  {% if on_cooldown %}
+  <div class="alert alert-danger" style="margin-bottom:16px;">
+    🚫 You cancelled a recent appointment. You can book a new one after <strong>{{ donor.cooldown_until }}</strong>.
+  </div>
+  {% endif %}
+
+  {% if eligibility_msg and eligibility_msg != 'Eligible' %}
+  <div class="alert alert-danger" style="margin-bottom:16px;">
+    {{ eligibility_msg }}
+    <a href="{{ url_for('donor_medical') }}"><strong>Update Medical Profile</strong></a>
+  </div>
+  {% endif %}
+
+  <div class="kpi-row">
+    <div class="kpi red">
+      <span class="kpi-val">{{ donor.blood_group }}</span>
+      <span class="kpi-lbl">Blood Group</span>
+    </div>
+    <div class="kpi blue">
+      <span class="kpi-val">{{ donor.pin_code }}</span>
+      <span class="kpi-lbl">PIN Code</span>
+    </div>
+    <div class="kpi green">
+      <span class="kpi-val">{{ donor.city }}</span>
+      <span class="kpi-lbl">City</span>
+    </div>
+    <div class="kpi purple">
+      <span class="kpi-val">{{ donor.status or 'Unverified' }}</span>
+      <span class="kpi-lbl">Donor Status</span>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="sc-header">
+      <h3>Active Requests in Your Area — PIN {{ donor.pin_code }}</h3>
+      <a href="{{ url_for('donor_requests') }}" class="link-sm">See all</a>
+    </div>
+    {% if matched_requests %}
+    <div class="req-grid">
+      {% for r in matched_requests %}
+      <div class="req-card urg-{{ r.urgency.lower() }}">
+        <div class="req-top">
+          <span class="req-bg">{{ r.blood_group }}</span>
+          <span class="urg-tag urg-{{ r.urgency.lower() }}">{{ r.urgency }}</span>
+        </div>
+        {% if r.urgency == 'Critical' %}
+        <div class="req-urgency-banner critical">
+          <span class="urgency-dot"></span>
+          Immediate Action Required
+        </div>
+        {% elif r.urgency == 'Urgent' %}
+        <div class="req-urgency-banner urgent">
+          <span class="urgency-dot"></span>
+          Urgent — Within Hours
+        </div>
+        {% endif %}
+        <p class="req-hosp">{{ r.hospital_name }}</p>
+        <p class="req-loc">{{ r.city }} &mdash; PIN {{ r.pin_code }}</p>
+        {% if donor.status == 'Active' %}
+        <a href="{{ url_for('book_appointment', hospital_id=r.hospital_id) }}" class="btn btn-primary btn-sm">Book Appointment</a>
+        {% else %}
+        <span class="text-muted">Verify medical profile to respond</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">No active requests in your area right now.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="two-col">
+    <div class="section-card">
+      <h3 style="font-family:'Fraunces',serif;font-size:1rem;margin-bottom:12px;">Quick Actions</h3>
+      <div class="qa-list">
+        <a href="{{ url_for('donor_profile') }}" class="qa">Edit Profile</a>
+        <a href="{{ url_for('donor_medical') }}" class="qa">Medical Profile{% if not medical %} <span class="nb" style="background:var(--orange);">!</span>{% endif %}</a>
+        <a href="{{ url_for('book_verification') }}" class="qa">Book Verification Appointment</a>
+        <a href="{{ url_for('donor_requests') }}" class="qa">View Matching Requests</a>
+        <a href="{{ url_for('donor_history') }}" class="qa">Donation History</a>
+        <a href="{{ url_for('donor_notifications') }}" class="qa">Notifications {% if unread > 0 %}<span class="nb">{{ unread }}</span>{% endif %}</a>
+        <a href="{{ url_for('guidelines') }}" class="qa">Donation Guidelines</a>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h3 style="font-family:'Fraunces',serif;font-size:1rem;margin-bottom:12px;">Recent Notifications</h3>
+      {% if notifs %}
+        {% for n in notifs %}
+        <div class="notif-row {{ 'unread' if not n.is_read }}">
+          <strong>{{ n.title }}</strong>
+          <p>{{ n.message }}</p>
+          <small>{{ n.created_at[:16] }}</small>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty">No notifications yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if appointments %}
+  <div class="section-card">
+    <div class="sc-header"><h3>My Appointments</h3></div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Hospital</th>
+          <th>Date</th>
+          <th>Time Slot</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td>{{ a.hospital_name }}</td>
+          <td>{{ a.appt_date or '—' }}</td>
+          <td>{{ a.time_slot or '—' }}</td>
+          <td><span class="badge bdg-{{ a.status.lower() }}">{{ a.status }}</span></td>
+          <td>
+            {% if a.status in ('Pending', 'Confirmed') %}
+            <button class="btn btn-sm btn-danger cancel-btn"
+                    data-appt-id="{{ a.id }}">Cancel</button>
+            {% else %}
+            <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if history %}
+  <div class="section-card">
+    <div class="sc-header">
+      <h3>Recent Donations</h3>
+      <a href="{{ url_for('donor_history') }}" class="link-sm">View all</a>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Hospital</th><th>Date</th><th>Group</th><th>Certificate</th></tr></thead>
+      <tbody>
+        {% for h in history %}
+        <tr>
+          <td>{{ h.hospital_name }}</td>
+          <td>{{ h.donation_date }}</td>
+          <td><span class="bg-tag">{{ h.blood_group }}</span></td>
+          <td><code>{{ h.certificate_no or '—' }}</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+</div>
+
+<div id="cancel-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5);
+     z-index:1000; align-items:center; justify-content:center;">
+  <div style="background:#fff; border-radius:16px; padding:32px; max-width:420px; width:90%;
+              box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+    <h3 style="margin:0 0 12px; font-size:1.1rem;">⚠️ Cancel Appointment?</h3>
+    <p style="color:#64748b; font-size:.9rem; line-height:1.6; margin:0 0 20px;">
+      Cancelling is <strong>not advised</strong>. The hospital has reserved this slot for you,
+      and another donor may be displaced. If you cancel, you will <strong>not be able to book
+      a new appointment for 7 days</strong>.
+    </p>
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button onclick="closeModal()" class="btn btn-ghost">Keep Appointment</button>
+      <form id="cancel-form" method="POST" style="display:inline;">
+        <button type="submit" class="btn btn-danger">Yes, Cancel Anyway</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.cancel-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var apptId = this.dataset.apptId;
+    document.getElementById('cancel-form').action = '/donor/cancel_appointment/' + apptId;
+    document.getElementById('cancel-modal').style.display = 'flex';
+  });
+});
+function confirmCancel(apptId) {
+  document.getElementById('cancel-form').action = '/donor/cancel_appointment/' + apptId;
+  document.getElementById('cancel-modal').style.display = 'flex';
+}
+function closeModal() {
+  document.getElementById('cancel-modal').style.display = 'none';
+}
+document.getElementById('cancel-modal').addEventListener('click', function (e) {
+  if (e.target === this) { closeModal(); }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Post Blood Request — LifeFlow{% endblock %}
+{% block content %}
+<div class="form-page">
+  <h2>Post Blood Request</h2>
+  <p class="sub">Matching donors in the specified PIN area will be notified via SMS immediately.</p>
+
+  <form method="POST" class="form-card">
+    <div class="fgroup">
+      <label>Blood Group Required *</label>
+      <select name="blood_group" class="finput" required>
+        {% for bg in blood_groups %}
+        <option value="{{ bg }}">{{ bg }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="pin-block">
+      <div class="pin-block-title">Request Location</div>
+      <div class="frow">
+        <div class="fgroup">
+          <label>City *</label>
+          <input type="text" name="city" class="finput" value="{{ hospital.city }}" required/>
+        </div>
+        <div class="fgroup">
+          <label>PIN Code *</label>
+          <input type="text" name="pin_code" class="finput pin-input" value="{{ hospital.pin_code }}"
+                 required pattern="\d{6}" maxlength="6" placeholder="6-digit PIN"/>
+        </div>
+      </div>
+      <p class="pin-hint">Donors with matching blood group and PIN code will receive an SMS alert. You may change the PIN to notify donors in a different area.</p>
+    </div>
+
+    <div class="fgroup">
+      <label>Urgency Level *</label>
+      <div class="urg-opts">
+        {% for u in ['Normal', 'Urgent', 'Critical'] %}
+        <label class="urg-opt urg-{{ u.lower() }}">
+          <input type="radio" name="urgency" value="{{ u }}" {{ 'checked' if u == 'Normal' }}/>
+          <span>{{ u }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Post Request &amp; Notify Donors</button>
+      <a href="{{ url_for('hospital_dashboard') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

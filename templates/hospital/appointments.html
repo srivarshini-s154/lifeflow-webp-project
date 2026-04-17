@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Appointments — LifeFlow{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Donor Appointments</h1>
+      <p class="sub">Review scheduled appointments and complete donor verifications</p>
+    </div>
+  </div>
+
+  {% if appointments %}
+  <div class="section-card">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Donor</th>
+          <th>Blood Group</th>
+          <th>Phone</th>
+          <th>Date</th>
+          <th>Time Slot</th>
+          <th>Status</th>
+          <th>Booked On</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td><strong>{{ a.full_name }}</strong></td>
+          <td><span class="bg-tag">{{ a.blood_group }}</span></td>
+          <td>{{ a.phone or '—' }}</td>
+          <td>
+            {% if a.appt_date %}
+            <strong>{{ a.appt_date }}</strong>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if a.time_slot %}
+            <span class="time-slot-tag">{{ a.time_slot }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td><span class="badge bdg-{{ a.status.lower() }}">{{ a.status }}</span></td>
+          <td>{{ a.created_at[:10] }}</td>
+          <td class="action-cell">
+            {% if a.status == 'Pending' %}
+            <a href="{{ url_for('update_appointment', appt_id=a.id, status='Confirmed') }}"
+               class="btn btn-sm btn-primary">Confirm</a>
+            <a href="{{ url_for('update_appointment', appt_id=a.id, status='Cancelled') }}"
+               class="btn btn-sm btn-danger">Cancel</a>
+            {% elif a.status == 'Confirmed' %}
+            <a href="{{ url_for('verify_donor_form', appt_id=a.id) }}"
+               class="btn btn-sm btn-success">Verify Donor →</a>
+            {% else %}
+            <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="es-icon">&#x1F4C5;</div>
+    <h3>No appointments yet</h3>
+    <p>Donors will appear here after booking verification or donation appointments.</p>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+.time-slot-tag {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: .82rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+</style>
+{% endblock %}

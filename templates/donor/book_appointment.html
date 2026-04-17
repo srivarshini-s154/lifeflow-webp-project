@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% block title %}Respond to Blood Request — LifeFlow{% endblock %}
+{% block content %}
+<div class="form-page" style="max-width:640px;">
+
+  <div class="req-banner urg-{{ request_data.urgency.lower() if request_data else 'normal' }}">
+    {% if request_data and request_data.urgency == 'Critical' %}
+      <span class="urg-pulse"></span>
+      <div>
+        <strong>🚨 CRITICAL REQUEST</strong>
+        <p>This is a life-threatening emergency. Every minute counts.</p>
+      </div>
+    {% elif request_data and request_data.urgency == 'Urgent' %}
+      <div>
+        <strong>⚡ Urgent Blood Needed</strong>
+        <p>Patient needs blood within a few hours.</p>
+      </div>
+    {% else %}
+      <div>
+        <strong>🩸 Blood Donation Request</strong>
+        <p>Your donation will help save a life today.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="hosp-info-card">
+    <div class="hic-row">
+      <span class="hic-label">Hospital</span>
+      <strong>{{ hospital.hospital_name }}</strong>
+    </div>
+    <div class="hic-row">
+      <span class="hic-label">Location</span>
+      <span>{{ hospital.city }}, PIN {{ hospital.pin_code }}</span>
+    </div>
+    {% if hospital.phone %}
+    <div class="hic-row">
+      <span class="hic-label">Contact</span>
+      <a href="tel:{{ hospital.phone }}" class="phone-link">📞 {{ hospital.phone }}</a>
+    </div>
+    {% endif %}
+    <div class="hic-row">
+      <span class="hic-label">Blood Group</span>
+      <span class="bg-tag">{{ donor.blood_group }}</span>
+    </div>
+  </div>
+
+  <form method="POST" class="form-card" id="respond-form">
+
+    <div class="fgroup">
+      <label class="flabel-lg">How soon can you arrive?</label>
+      <p class="fsub">Be honest — the hospital will coordinate based on your response.</p>
+      <div class="arrival-grid">
+        {% if request_data and request_data.urgency == 'Critical' %}
+          <label class="arrival-opt opt-critical">
+            <input type="radio" name="arrival_window" value="within_30min" required>
+            <span class="opt-content">
+              <span class="opt-icon">🏃</span>
+              <strong>Within 30 min</strong>
+              <small>I'm on my way now</small>
+            </span>
+          </label>
+          <label class="arrival-opt opt-critical">
+            <input type="radio" name="arrival_window" value="within_1hr">
+            <span class="opt-content">
+              <span class="opt-icon">🚗</span>
+              <strong>Within 1 hour</strong>
+              <small>Leaving shortly</small>
+            </span>
+          </label>
+          <label class="arrival-opt opt-warn">
+            <input type="radio" name="arrival_window" value="within_2hr">
+            <span class="opt-content">
+              <span class="opt-icon">⏳</span>
+              <strong>Within 2 hours</strong>
+              <small>Need some time to arrange</small>
+            </span>
+          </label>
+        {% elif request_data and request_data.urgency == 'Urgent' %}
+          <label class="arrival-opt opt-critical">
+            <input type="radio" name="arrival_window" value="within_1hr" required>
+            <span class="opt-content">
+              <span class="opt-icon">🚗</span>
+              <strong>Within 1 hour</strong>
+              <small>Can head over now</small>
+            </span>
+          </label>
+          <label class="arrival-opt opt-warn">
+            <input type="radio" name="arrival_window" value="within_2hr">
+            <span class="opt-content">
+              <span class="opt-icon">⏳</span>
+              <strong>Within 2 hours</strong>
+              <small>Need a bit of time</small>
+            </span>
+          </label>
+          <label class="arrival-opt">
+            <input type="radio" name="arrival_window" value="within_4hr">
+            <span class="opt-content">
+              <span class="opt-icon">🕓</span>
+              <strong>Within 4 hours</strong>
+              <small>Later today</small>
+            </span>
+          </label>
+        {% else %}
+          <label class="arrival-opt">
+            <input type="radio" name="arrival_window" value="within_2hr" required>
+            <span class="opt-content">
+              <span class="opt-icon">⚡</span>
+              <strong>Within 2 hours</strong>
+              <small>Heading there soon</small>
+            </span>
+          </label>
+          <label class="arrival-opt">
+            <input type="radio" name="arrival_window" value="within_4hr">
+            <span class="opt-content">
+              <span class="opt-icon">🕓</span>
+              <strong>Within 4 hours</strong>
+              <small>Later today</small>
+            </span>
+          </label>
+          <label class="arrival-opt">
+            <input type="radio" name="arrival_window" value="within_24hr">
+            <span class="opt-content">
+              <span class="opt-icon">📅</span>
+              <strong>Within 24 hours</strong>
+              <small>Tomorrow is possible</small>
+            </span>
+          </label>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <label for="donor-phone">Your contact number <span class="req-star">*</span></label>
+      <input type="tel" id="donor-phone" name="contact_phone" class="finput"
+             value="{{ donor.phone or '' }}"
+             placeholder="Hospital will call to coordinate"
+             required>
+      <p class="finput-hint">The hospital may call you to confirm before you arrive.</p>
+    </div>
+
+    <div class="fgroup">
+      <label for="donor-note">Any notes for the hospital? <span class="opt-label">(optional)</span></label>
+      <textarea id="donor-note" name="donor_note" class="finput" rows="2"
+                placeholder="e.g. I had a light meal, taking public transport, etc."></textarea>
+    </div>
+
+    <div class="confirm-checklist">
+      <label class="check-item">
+        <input type="checkbox" required>
+        <span>I confirm I am medically fit to donate today</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" required>
+        <span>I have not donated blood in the last 3 months</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" required>
+        <span>I understand the hospital may contact me to coordinate</span>
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary btn-lg">
+        ✅ Confirm — I'm Coming to Donate
+      </button>
+      <a href="{{ url_for('donor_requests') }}" class="btn btn-ghost">Back</a>
+    </div>
+  </form>
+</div>
+
+<style>
+.req-banner {
+  display: flex; align-items: center; gap: 16px;
+  border-radius: 12px; padding: 18px 22px; margin-bottom: 20px;
+  border: 2px solid transparent;
+}
+.req-banner.urg-critical {
+  background: #fff1f2; border-color: #fca5a5; color: #991b1b;
+}
+.req-banner.urg-urgent {
+  background: #fffbeb; border-color: #fcd34d; color: #92400e;
+}
+.req-banner.urg-normal {
+  background: #f0fdf4; border-color: #86efac; color: #166534;
+}
+.req-banner strong { display: block; font-size: 1rem; margin-bottom: 2px; }
+.req-banner p { margin: 0; font-size: .87rem; opacity: .85; }
+.urg-pulse {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #ef4444; flex-shrink: 0;
+  box-shadow: 0 0 0 0 rgba(239,68,68,.4);
+  animation: pulse-ring 1.2s ease-out infinite;
+}
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(239,68,68,.5); }
+  70%  { box-shadow: 0 0 0 12px rgba(239,68,68,0); }
+  100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+}
+.hosp-info-card {
+  background: var(--surface, #fff);
+  border: 1.5px solid var(--border, #e2e8f0);
+  border-radius: 12px; padding: 16px 20px;
+  margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px;
+}
+.hic-row { display: flex; align-items: center; gap: 10px; font-size: .9rem; }
+.hic-label { min-width: 80px; color: #94a3b8; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+.phone-link { color: var(--red, #e53e3e); font-weight: 600; text-decoration: none; }
+.flabel-lg { font-size: 1rem; font-weight: 600; color: var(--dark, #1e293b); }
+.fsub { font-size: .84rem; color: #64748b; margin: 2px 0 12px; }
+.arrival-grid { display: flex; flex-direction: column; gap: 8px; }
+.arrival-opt {
+  display: flex; align-items: center; gap: 0;
+  border: 2px solid var(--border, #e2e8f0);
+  border-radius: 10px; cursor: pointer; overflow: hidden;
+  transition: border-color .15s, background .15s;
+}
+.arrival-opt input[type="radio"] { display: none; }
+.arrival-opt .opt-content {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px; width: 100%;
+}
+.arrival-opt .opt-icon { font-size: 1.4rem; }
+.arrival-opt strong { display: block; font-size: .95rem; color: var(--dark, #1e293b); }
+.arrival-opt small { display: block; font-size: .8rem; color: #64748b; }
+.arrival-opt:hover { border-color: var(--red, #e53e3e); background: #fff5f5; }
+.arrival-opt:has(input:checked) {
+  border-color: var(--red, #e53e3e);
+  background: var(--red, #e53e3e);
+}
+.arrival-opt:has(input:checked) strong,
+.arrival-opt:has(input:checked) small { color: #fff; }
+.opt-critical { border-left: 4px solid #ef4444; }
+.opt-warn { border-left: 4px solid #f59e0b; }
+.opt-critical:has(input:checked),
+.opt-warn:has(input:checked) { border-left-color: var(--red, #e53e3e); }
+.finput-hint { font-size: .8rem; color: #94a3b8; margin-top: 4px; }
+.opt-label { font-size: .8rem; color: #94a3b8; font-weight: 400; }
+.confirm-checklist { display: flex; flex-direction: column; gap: 10px; margin: 8px 0; }
+.check-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: .88rem; color: var(--dark, #1e293b); cursor: pointer;
+}
+.check-item input { margin-top: 2px; accent-color: var(--red, #e53e3e); flex-shrink: 0; }
+.btn-lg { padding: 14px 28px; font-size: 1rem; }
+.req-star { color: #ef4444; }
+</style>
+{% endblock %}

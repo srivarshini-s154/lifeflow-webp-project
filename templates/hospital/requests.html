@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}My Blood Requests — LifeFlow{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <h1>My Blood Requests</h1>
+    <a href="{{ url_for('create_blood_request') }}" class="btn btn-primary">New Request</a>
+  </div>
+
+  {% if requests %}
+  <div class="section-card">
+    <table class="tbl">
+      <thead>
+        <tr><th>Blood Group</th><th>City</th><th>PIN</th><th>Urgency</th><th>Status</th><th>Posted</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for r in requests %}
+        <tr>
+          <td><span class="bg-tag">{{ r.blood_group }}</span></td>
+          <td>{{ r.city }}</td>
+          <td><code>{{ r.pin_code }}</code></td>
+          <td><span class="urg-tag urg-{{ r.urgency.lower() }}">{{ r.urgency }}</span></td>
+          <td><span class="badge bdg-{{ r.status.lower() }}">{{ r.status }}</span></td>
+          <td>{{ r.created_at[:10] }}</td>
+          <td>
+            {% if r.status == 'Open' %}
+            <a href="{{ url_for('close_request', req_id=r.id) }}" class="btn btn-sm btn-danger"
+               onclick="return confirm('Close this request?')">Close</a>
+            {% else %}<span class="text-muted">—</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="es-icon">&#x1F4CB;</div>
+    <h3>No requests yet</h3>
+    <a href="{{ url_for('create_blood_request') }}" class="btn btn-primary">Post Your First Request</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

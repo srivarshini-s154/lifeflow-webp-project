@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}LifeFlow — Donate Blood, Save Lives{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-text">
+    <span class="hero-badge">📍 PIN-Code Based Matching</span>
+    <h1>Every Drop<br/><span class="accent">Saves a Life.</span></h1>
+    <p>Connect with donors and hospitals in your exact neighbourhood using PIN code matching. Fast. Accurate. Life-saving.</p>
+    <div class="hero-btns">
+      <a href="{{ url_for('signup') }}" class="btn btn-primary">Become a Donor</a>
+      <a href="{{ url_for('signup') }}" class="btn btn-outline">Register Hospital</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="drop-anim">🩸</div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-bar">
+  <div class="stat"><span class="snum">{{ stats.donors }}</span><span class="slbl">Registered Donors</span></div>
+  <div class="stat"><span class="snum">{{ stats.hospitals }}</span><span class="slbl">Partner Hospitals</span></div>
+  <div class="stat"><span class="snum">{{ stats.donations }}</span><span class="slbl">Lives Saved</span></div>
+  <div class="stat"><span class="snum">{{ stats.requests }}</span><span class="slbl">Active Requests</span></div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section">
+  <h2 class="section-title">How LifeFlow Works</h2>
+  <div class="cards-3">
+    <div class="hcard">
+      <div class="hcard-icon">🙋</div>
+      <h3>Register with PIN</h3>
+      <p>Sign up as a donor or hospital and provide your blood group, city, and PIN code for hyper-local matching.</p>
+    </div>
+    <div class="hcard">
+      <div class="hcard-icon">🏥</div>
+      <h3>Hospitals Post Requests</h3>
+      <p>Hospitals create urgent blood requests with their PIN code. Only donors in the same PIN area are notified.</p>
+    </div>
+    <div class="hcard">
+      <div class="hcard-icon">🔔</div>
+      <h3>Instant Alerts</h3>
+      <p>Matching donors receive instant in-app notifications. Book a slot, donate, and get a certificate — all in one place.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BLOOD GROUPS -->
+<section class="section bg-light">
+  <h2 class="section-title">All Blood Types Welcome</h2>
+  <div class="bg-row">
+    {% for bg in ['A+','A−','B+','B−','AB+','AB−','O+','O−'] %}
+    <div class="bg-pill">{{ bg }}</div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Ready to save a life?</h2>
+  <p>Join thousands of donors and hospitals already on LifeFlow.</p>
+  <a href="{{ url_for('signup') }}" class="btn btn-white">Get Started Free</a>
+</section>
+
+{% endblock %}

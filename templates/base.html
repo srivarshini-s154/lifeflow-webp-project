@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}LifeFlow{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="brand" href="{{ url_for('index') }}">Life<span class="brand-dot">Flow</span></a>
+  <input type="checkbox" id="nav-toggle" class="nav-toggle"/>
+  <label for="nav-toggle" class="nav-hamburger">&#9776;</label>
+  <div class="nav-links">
+    {% if session.get('user_id') %}
+
+      {% if session.role == 'donor' %}
+        <a href="{{ url_for('donor_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('donor_requests') }}">Requests</a>
+        <a href="{{ url_for('donor_medical') }}">Medical Profile</a>
+        <a href="{{ url_for('donor_history') }}">History</a>
+        <a href="{{ url_for('donor_notifications') }}">
+          Notifications{% if unread_count is defined and unread_count > 0 %} <span class="nb">{{ unread_count }}</span>{% endif %}
+        </a>
+        <a href="{{ url_for('guidelines') }}">Guidelines</a>
+
+      {% elif session.role == 'hospital' %}
+        <a href="{{ url_for('hospital_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('create_blood_request') }}">New Request</a>
+        <a href="{{ url_for('manage_inventory') }}">Inventory</a>
+        <a href="{{ url_for('matching_donors') }}">Find Donors</a>
+        <a href="{{ url_for('hospital_appointments') }}">Appointments</a>
+        <a href="{{ url_for('hospital_notifications') }}">Notifications</a>
+
+      {% elif session.role == 'admin' %}
+        <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('admin_donors') }}">Donors</a>
+        <a href="{{ url_for('admin_hospitals') }}">Hospitals</a>
+        <a href="{{ url_for('admin_requests') }}">Requests</a>
+        <a href="{{ url_for('admin_feedbacks') }}">Feedbacks</a>
+      {% endif %}
+
+      <span class="nav-user">{{ session.username }}</span>
+      <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+
+    {% else %}
+      <a href="{{ url_for('guidelines') }}">Guidelines</a>
+      <a href="{{ url_for('login') }}">Login</a>
+      <a href="{{ url_for('signup') }}" class="btn-signup">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-wrap">
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">
+          <span>{{ msg }}</span>
+          <button onclick="this.parentElement.remove()">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="footer">
+  <p>LifeFlow Blood Donation Platform &copy; 2024 &mdash; Every donation saves a life.</p>
+</footer>
+
+</body>
+</html>

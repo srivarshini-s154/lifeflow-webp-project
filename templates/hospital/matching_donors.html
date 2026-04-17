@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Matching Donors — LifeFlow{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>🔍 Donors Matching Your PIN</h1>
+      <p class="sub">City: <strong>{{ hospital.city }}</strong> &nbsp;|&nbsp; PIN: <strong>{{ hospital.pin_code }}</strong></p>
+    </div>
+  </div>
+
+  <!-- Filter -->
+  <div class="section-card">
+    <form method="GET" class="filter-row">
+      <div class="fgroup" style="flex:1">
+        <label>Filter by Blood Group</label>
+        <select name="blood_group" class="finput">
+          <option value="">All Blood Groups</option>
+          {% for bg in blood_groups %}
+          <option value="{{ bg }}" {{ 'selected' if selected_bg == bg }}>{{ bg }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="padding-top:26px;">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="{{ url_for('matching_donors') }}" class="btn btn-outline">Reset</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="section-card">
+    {% if donors %}
+    <p class="sub" style="margin-bottom:12px;">Found <strong>{{ donors|length }}</strong> available donor(s)</p>
+    <table class="tbl">
+      <thead>
+        <tr><th>#</th><th>Name</th><th>Blood Group</th><th>Phone</th><th>Email</th><th>Last Donated</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for d in donors %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><strong>{{ d.full_name }}</strong></td>
+          <td><span class="bg-tag">{{ d.blood_group }}</span></td>
+          <td>{{ d.phone or '—' }}</td>
+          <td>{{ d.email }}</td>
+          <td>{{ d.last_donation_date or 'Never' }}</td>
+          <td><a href="mailto:{{ d.email }}" class="btn btn-sm btn-outline">📧 Contact</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="es-icon">🔍</div>
+      <h3>No matching donors found</h3>
+      <p>No available donors in PIN <strong>{{ hospital.pin_code }}</strong>{{ ' for ' + selected_bg if selected_bg else '' }}.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

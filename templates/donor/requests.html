@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Blood Requests Near You — LifeFlow{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Blood Requests Near You</h1>
+      {% if donor %}
+      <p class="sub">
+        Showing <strong>{{ donor.blood_group }}</strong> requests in
+        <strong>{{ donor.city }}</strong> &mdash; PIN <strong>{{ donor.pin_code }}</strong>
+      </p>
+      {% else %}
+      <p class="sub">Complete your profile to see matched requests.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if not donor %}
+  <div class="alert alert-warning">
+    Please <a href="{{ url_for('donor_profile') }}"><strong>complete your profile</strong></a>
+    with your blood group and PIN code to see matching requests.
+  </div>
+
+  {% elif requests %}
+  <div class="req-grid big">
+    {% for r in requests %}
+    <div class="req-card urg-{{ r.urgency.lower() }}">
+      
+      <!-- Top -->
+      <div class="req-top">
+        <span class="req-bg">{{ r.blood_group }}</span>
+        <span class="urg-tag urg-{{ r.urgency.lower() }}">{{ r.urgency }}</span>
+      </div>
+
+      <!-- Urgency Banner -->
+      {% if r.urgency == 'Critical' %}
+      <div class="req-urgency-banner critical">
+        <span class="urgency-dot"></span>
+        Immediate Action Required
+      </div>
+      {% elif r.urgency == 'Urgent' %}
+      <div class="req-urgency-banner urgent">
+        <span class="urgency-dot"></span>
+        Needed Within Hours
+      </div>
+      {% endif %}
+
+      <!-- Hospital Info -->
+      <h4 style="font-size:.95rem;margin-bottom:6px;">
+        {{ r.hospital_name }}
+      </h4>
+
+      <div class="req-meta">
+        <span>{{ r.city }} &mdash; PIN {{ r.pin_code }}</span>
+        <span>Posted {{ r.created_at[:10] }}</span>
+      </div>
+
+      <!-- ACTION BUTTON LOGIC -->
+      <div style="margin-top:10px;">
+        {% if donor.status != 'Active' %}
+          <a href="{{ url_for('donor_medical') }}" class="btn btn-outline btn-sm">
+            Complete Verification
+          </a>
+
+        {% else %}
+          <a href="{{ url_for('book_appointment', hospital_id=r.hospital_id) }}"
+             class="btn btn-primary btn-sm">
+            Book Appointment
+          </a>
+        {% endif %}
+      </div>
+
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <div class="es-icon">&#x2714;</div>
+    <h3>No active requests in your area</h3>
+    <p>
+      No blood requests found for
+      <strong>{{ donor.blood_group }}</strong> in
+      PIN <strong>{{ donor.pin_code }}</strong>.
+    </p>
+    <p class="sub" style="margin-top:6px;">
+      Check back later or update your PIN code in your profile.
+    </p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

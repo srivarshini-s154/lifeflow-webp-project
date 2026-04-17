@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Hospital Profile — LifeFlow{% endblock %}
+{% block content %}
+<div class="form-page">
+  <h2>🏥 Hospital Profile</h2>
+  <p class="sub">Your PIN code determines which donors are matched to your blood requests.</p>
+  <form method="POST" class="form-card">
+    <div class="frow">
+      <div class="fgroup">
+        <label>Hospital Name *</label>
+        <input type="text" name="hospital_name" class="finput" value="{{ hospital.hospital_name if hospital else '' }}" required/>
+      </div>
+      <div class="fgroup">
+        <label>Contact Person</label>
+        <input type="text" name="contact_person" class="finput" value="{{ hospital.contact_person if hospital else '' }}" placeholder="Dr. / Manager name"/>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fgroup">
+        <label>Phone Number</label>
+        <input type="text" name="phone" class="finput" value="{{ hospital.phone if hospital else '' }}" placeholder="Hospital landline / mobile"/>
+      </div>
+      <div class="fgroup">
+        <label>License / Registration No.</label>
+        <input type="text" name="license_no" class="finput" value="{{ hospital.license_no if hospital else '' }}" placeholder="MCI / State reg. number"/>
+      </div>
+    </div>
+
+    <!-- PIN LOCATION BLOCK -->
+    <div class="pin-block">
+      <div class="pin-block-title">📍 Location (used for donor matching)</div>
+      <div class="frow">
+        <div class="fgroup">
+          <label>City *</label>
+          <input type="text" name="city" class="finput" value="{{ hospital.city if hospital else '' }}" required placeholder="e.g. Chennai"/>
+        </div>
+        <div class="fgroup">
+          <label>State</label>
+          <input type="text" name="state" class="finput" value="{{ hospital.state if hospital else '' }}" placeholder="e.g. Tamil Nadu"/>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fgroup">
+          <label>PIN Code *</label>
+          <input type="text" name="pin_code" class="finput pin-input" value="{{ hospital.pin_code if hospital else '' }}"
+                 required pattern="\d{6}" placeholder="6-digit PIN" maxlength="6"/>
+        </div>
+        <div class="fgroup"></div>
+      </div>
+      <p class="pin-hint">⚠️ Only donors with the <strong>same PIN code</strong> will appear as matches for your blood requests.</p>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">💾 Save Profile</button>
+      <a href="{{ url_for('hospital_dashboard') }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Donation Guidelines — LifeFlow{% endblock %}
+{% block content %}
+<div class="guidelines-page">
+  <h1>Donation Guidelines</h1>
+  <p class="lead">LifeFlow is designed for emergency blood donation matching. Please read and follow these guidelines carefully to ensure the safety of both donors and recipients.</p>
+
+  <div class="guide-section">
+    <h2>Eligibility Requirements</h2>
+    <ul class="guide-list">
+      <li><span class="guide-icon">&#10003;</span> <span>Age between 18 and 65 years</span></li>
+      <li><span class="guide-icon">&#10003;</span> <span>Weight of at least 50 kg</span></li>
+      <li><span class="guide-icon">&#10003;</span> <span>Hemoglobin of at least 12.5 g/dL (women) or 13.0 g/dL (men)</span></li>
+      <li><span class="guide-icon">&#10003;</span> <span>Blood pressure within normal range (systolic 90–160, diastolic 60–100)</span></li>
+      <li><span class="guide-icon">&#10003;</span> <span>No fever, illness, or infection in the last 4 weeks</span></li>
+      <li><span class="guide-icon">&#10003;</span> <span>At least 3 months since your last whole blood donation</span></li>
+    </ul>
+  </div>
+
+  <div class="guide-section">
+    <h2>Who Should Not Donate</h2>
+    <ul class="guide-list">
+      <li><span class="guide-icon">&#x2717;</span> <span>Anyone currently on prescription blood thinners or antibiotics</span></li>
+      <li><span class="guide-icon">&#x2717;</span> <span>People with active chronic conditions (consult a doctor first)</span></li>
+      <li><span class="guide-icon">&#x2717;</span> <span>Anyone who has had a major surgery in the last 6 months</span></li>
+      <li><span class="guide-icon">&#x2717;</span> <span>Pregnant or breastfeeding individuals</span></li>
+      <li><span class="guide-icon">&#x2717;</span> <span>Anyone with a tattoo or piercing done in the last 12 months</span></li>
+    </ul>
+  </div>
+
+  <div class="guide-section">
+    <h2>Medical Profile Requirement</h2>
+    <ul class="guide-list">
+      <li><span class="guide-icon">&#x1F4CB;</span> <span>All donors must complete a Medical Profile before responding to any blood request.</span></li>
+      <li><span class="guide-icon">&#x1F3E5;</span> <span>Your Medical Profile must be verified in person at a registered hospital. Book a checkup appointment through the platform.</span></li>
+      <li><span class="guide-icon">&#x1F501;</span> <span>Medical history must be updated every 3 months. Profiles not updated within 3 months are automatically marked Inactive.</span></li>
+      <li><span class="guide-icon">&#x2705;</span> <span>Only donors with "Active" status can respond to emergency blood requests.</span></li>
+    </ul>
+  </div>
+
+  <div class="guide-section">
+    <h2>How Emergency Matching Works</h2>
+    <ul class="guide-list">
+      <li><span class="guide-icon">1</span> <span>A hospital posts a blood request with blood group, location (PIN code), and urgency level.</span></li>
+      <li><span class="guide-icon">2</span> <span>The system identifies up to 4 eligible donors in the same PIN code area with a matching blood group.</span></li>
+      <li><span class="guide-icon">3</span> <span>Matched donors receive an SMS alert immediately with the hospital name, urgency, and a prompt to respond.</span></li>
+      <li><span class="guide-icon">4</span> <span>Donors can book an appointment directly from the platform. The hospital is notified in real time.</span></li>
+    </ul>
+  </div>
+
+  <div class="guide-note">
+    <strong>Important:</strong> LifeFlow is intended for emergency and urgent donation scenarios. If you are unwell, ineligible, or unsure, please do not accept a request. Donor health and recipient safety are equally important.
+  </div>
+</div>
+{% endblock %}

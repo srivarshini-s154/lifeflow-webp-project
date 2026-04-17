@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}All Blood Requests — LifeFlow{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <h1>All Blood Requests</h1>
+    <p class="sub">{{ requests|length }} total request(s)</p>
+  </div>
+
+  {% if requests %}
+  <div class="section-card">
+    <table class="tbl">
+      <thead>
+        <tr><th>#</th><th>Hospital</th><th>Blood Group</th><th>City</th><th>PIN Code</th><th>Urgency</th><th>Status</th><th>Posted</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for r in requests %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ r.hospital_name }}</td>
+          <td><span class="bg-tag">{{ r.blood_group }}</span></td>
+          <td>{{ r.city }}</td>
+          <td><code>{{ r.pin_code }}</code></td>
+          <td><span class="urg-tag urg-{{ r.urgency.lower() }}">{{ r.urgency }}</span></td>
+          <td><span class="badge bdg-{{ r.status.lower() }}">{{ r.status }}</span></td>
+          <td>{{ r.created_at[:10] }}</td>
+          <td class="action-cell">
+            {% if r.status == 'Open' %}
+            <a href="{{ url_for('admin_update_request', req_id=r.id, status='Fulfilled') }}" class="btn btn-sm btn-success">Fulfill</a>
+            <a href="{{ url_for('admin_update_request', req_id=r.id, status='Closed') }}"    class="btn btn-sm btn-danger">Close</a>
+            {% else %}
+            <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="es-icon">&#x1F4CB;</div>
+    <h3>No blood requests yet</h3>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

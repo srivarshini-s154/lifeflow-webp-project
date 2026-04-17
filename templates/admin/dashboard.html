@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — LifeFlow{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>⚙️ Admin Control Panel</h1>
+      <p class="sub">Full system overview and management</p>
+    </div>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="kpi-row">
+    <div class="kpi red">   <span class="kpi-icon">🙋</span><span class="kpi-val">{{ stats.donors }}</span>      <span class="kpi-lbl">Total Donors</span></div>
+    <div class="kpi blue">  <span class="kpi-icon">🏥</span><span class="kpi-val">{{ stats.hospitals }}</span>   <span class="kpi-lbl">Hospitals</span></div>
+    <div class="kpi green"> <span class="kpi-icon">🩸</span><span class="kpi-val">{{ stats.donations }}</span>   <span class="kpi-lbl">Donations Made</span></div>
+    <div class="kpi purple"><span class="kpi-icon">📋</span><span class="kpi-val">{{ stats.requests }}</span>    <span class="kpi-lbl">Total Requests</span></div>
+    <div class="kpi orange"><span class="kpi-icon">🔓</span><span class="kpi-val">{{ stats.open_requests }}</span><span class="kpi-lbl">Open Requests</span></div>
+    <div class="kpi teal">  <span class="kpi-icon">⏳</span><span class="kpi-val">{{ stats.pending_appts }}</span><span class="kpi-lbl">Pending Appts</span></div>
+  </div>
+
+  <div class="two-col">
+    <!-- QUICK NAV -->
+    <div class="section-card">
+      <h3>Quick Navigation</h3>
+      <div class="qa-list">
+        <a href="{{ url_for('admin_donors') }}"    class="qa">🙋 Manage Donors</a>
+        <a href="{{ url_for('admin_hospitals') }}" class="qa">🏥 Manage Hospitals</a>
+        <a href="{{ url_for('admin_requests') }}"  class="qa">📋 All Blood Requests</a>
+        <a href="{{ url_for('admin_feedbacks') }}" class="qa">💬 View Feedbacks</a>
+      </div>
+    </div>
+
+    <!-- RECENT REQUESTS -->
+    <div class="section-card">
+      <h3>Recent Blood Requests</h3>
+      {% if recent %}
+      <table class="tbl compact">
+        <thead><tr><th>Hospital</th><th>Group</th><th>PIN</th><th>Urgency</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for r in recent %}
+          <tr>
+            <td>{{ r.hospital_name }}</td>
+            <td><span class="bg-tag">{{ r.blood_group }}</span></td>
+            <td><code>{{ r.pin_code }}</code></td>
+            <td><span class="urg-tag urg-{{ r.urgency.lower() }}">{{ r.urgency }}</span></td>
+            <td><span class="badge bdg-{{ r.status.lower() }}">{{ r.status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">No requests yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Manage Donors — LifeFlow{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <h1>🙋 All Donors</h1>
+    <p class="sub">{{ donors|length }} donor(s) registered</p>
+  </div>
+
+  <!-- Search & Filter -->
+  <div class="section-card">
+    <form method="GET" class="filter-row">
+      <div class="fgroup" style="flex:2">
+        <label>Search by Name / City / PIN</label>
+        <input type="text" name="search" class="finput" value="{{ search }}" placeholder="Type to search..."/>
+      </div>
+      <div class="fgroup" style="flex:1">
+        <label>Blood Group</label>
+        <select name="blood_group" class="finput">
+          <option value="">All Groups</option>
+          {% for bg in blood_groups %}
+          <option value="{{ bg }}" {{ 'selected' if selected_bg == bg }}>{{ bg }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="padding-top:26px; display:flex; gap:8px;">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a href="{{ url_for('admin_donors') }}" class="btn btn-outline">Reset</a>
+      </div>
+    </form>
+  </div>
+
+  {% if donors %}
+  <div class="section-card">
+    <table class="tbl">
+      <thead>
+        <tr><th>#</th><th>Name</th><th>Username</th><th>Email</th><th>Blood Group</th><th>City</th><th>PIN Code</th><th>Phone</th><th>Available</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for d in donors %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><strong>{{ d.full_name }}</strong></td>
+          <td>{{ d.username }}</td>
+          <td>{{ d.email }}</td>
+          <td><span class="bg-tag">{{ d.blood_group }}</span></td>
+          <td>{{ d.city }}</td>
+          <td><code>{{ d.pin_code }}</code></td>
+          <td>{{ d.phone or '—' }}</td>
+          <td>{{ '✅' if d.is_available else '❌' }}</td>
+          <td>
+            <a href="{{ url_for('admin_delete_user', user_id=d.user_id) }}"
+               class="btn btn-sm btn-danger"
+               onclick="return confirm('Delete this donor? This cannot be undone.')">Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="es-icon">🙋</div>
+    <h3>No donors found</h3>
+    <p>Try adjusting your search filters.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

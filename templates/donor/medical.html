@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% block title %}Medical Profile — LifeFlow{% endblock %}
+{% block content %}
+<div class="form-page">
+  <h2>Medical Profile</h2>
+  <p class="sub">
+    Fill in your self-reported health information below. A hospital doctor will complete and verify the clinical readings during your verification appointment.
+  </p>
+
+  {% if medical and medical.verified_by_hosp %}
+  <div class="medical-status verified">
+    <span class="med-dot"></span>
+    Verified — Next update due {{ medical.next_update_due or 'N/A' }}
+  </div>
+  {% elif medical %}
+  <div class="medical-status unverified">
+    <span class="med-dot"></span>
+    Awaiting hospital verification
+  </div>
+  <div style="margin-bottom:20px;">
+    <a href="{{ url_for('book_verification') }}" class="btn btn-primary">Book Verification Appointment</a>
+  </div>
+  {% else %}
+  <div class="medical-status unverified">
+    <span class="med-dot"></span>
+    No medical profile on file
+  </div>
+  {% endif %}
+
+  <div class="verification-note">
+    You only need to fill in what you know. The hospital doctor will measure hemoglobin, sugar levels, and heart rate during your checkup. Your profile will show as <strong>Active Donor</strong> only after hospital verification.
+  </div>
+
+  <form method="POST" class="form-card">
+
+    <div class="frow">
+      <div class="fgroup">
+        <label>Weight (kg)</label>
+        <input type="number" name="weight_kg" class="finput" step="0.1" min="40" max="200"
+               value="{{ medical.weight_kg if medical else '' }}" placeholder="e.g. 68"/>
+        <span class="field-hint">Minimum 50 kg required to donate</span>
+      </div>
+      <div class="fgroup">
+        <label>Blood Pressure <span class="optional-tag">optional</span></label>
+        <input type="text" name="blood_pressure" class="finput"
+               value="{{ medical.blood_pressure if medical else '' }}"
+               placeholder="e.g. 120/80 (if you know it)"/>
+        <span class="field-hint">Leave blank if you are unsure</span>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <label>Chronic Conditions</label>
+      <select name="chronic_conditions" class="finput" id="chronic-select"
+              onchange="toggleOther('chronic-select','chronic-other-group')">
+        <option value="">Select…</option>
+        {% for c in chronic_conditions %}
+        <option value="{{ c }}"
+          {{ 'selected' if medical and medical.chronic_conditions == c }}>{{ c }}</option>
+        {% endfor %}
+      </select>
+      <div id="chronic-other-group" class="fgroup" style="margin-top:10px;
+        {{ '' if not medical or medical.chronic_conditions == 'Other' else 'display:none;' }}">
+        <label>Please specify</label>
+        <input type="text" name="chronic_other" class="finput"
+               value="{{ medical.chronic_other if medical else '' }}"
+               placeholder="Describe your condition"/>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <label>Current Medications</label>
+      <select name="medications" class="finput" id="meds-select"
+              onchange="toggleOther('meds-select','meds-other-group')">
+        <option value="">Select…</option>
+        {% for m in medications_list %}
+        <option value="{{ m }}"
+          {{ 'selected' if medical and medical.medications == m }}>{{ m }}</option>
+        {% endfor %}
+      </select>
+      <div id="meds-other-group" class="fgroup" style="margin-top:10px;
+        {{ '' if not medical or medical.medications == 'Other' else 'display:none;' }}">
+        <label>Please specify</label>
+        <input type="text" name="medications_other" class="finput"
+               value="{{ medical.medications_other if medical else '' }}"
+               placeholder="List medications you are taking"/>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+        <input type="checkbox" name="recent_illness" value="1"
+               {{ 'checked' if medical and medical.recent_illness }} style="width:auto;"/>
+        <span style="text-transform:none; letter-spacing:0; font-size:.9rem; color:var(--slate);">
+          I have had an illness, fever, or infection in the last 4 weeks
+        </span>
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save & Continue to Book Appointment</button>
+      <a href="{{ url_for('donor_dashboard') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+
+  <!-- VERIFIED MEDICAL RECORD — visible to donor -->
+  {% if medical and medical.verified_by_hosp %}
+  <div class="section-card" style="margin-top:28px;">
+    <div class="sc-header">
+      <h3>Verified Medical Record</h3>
+      <span class="badge bdg-confirmed" style="font-size:.78rem;">
+        Verified {{ medical.verified_at[:10] if medical.verified_at else '' }}
+      </span>
+    </div>
+
+    <div class="med-two-col">
+      <div>
+        <p class="med-section-title">Self-Reported</p>
+        <div class="medical-fields">
+          <div class="med-field">
+            <span class="med-label">Weight</span>
+            <span class="med-value">{{ medical.weight_kg or '—' }} kg</span>
+          </div>
+          <div class="med-field">
+            <span class="med-label">Blood Pressure (self)</span>
+            <span class="med-value">{{ medical.blood_pressure or '—' }}</span>
+          </div>
+          <div class="med-field">
+            <span class="med-label">Chronic Conditions</span>
+            <span class="med-value">
+              {{ medical.chronic_conditions or 'None' }}
+              {% if medical.chronic_other %} — {{ medical.chronic_other }}{% endif %}
+            </span>
+          </div>
+          <div class="med-field">
+            <span class="med-label">Medications</span>
+            <span class="med-value">
+              {{ medical.medications or 'None' }}
+              {% if medical.medications_other %} — {{ medical.medications_other }}{% endif %}
+            </span>
+          </div>
+          <div class="med-field">
+            <span class="med-label">Recent Illness</span>
+            <span class="med-value">{{ 'Yes' if medical.recent_illness else 'No' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="med-section-title">Hospital Verified</p>
+        <div class="medical-fields">
+          <div class="med-field">
+            <span class="med-label">Hemoglobin</span>
+            <span class="med-value">{{ medical.hemoglobin or '—' }} g/dL</span>
+          </div>
+          <div class="med-field">
+            <span class="med-label">Blood Pressure (clinical)</span>
+            <span class="med-value">{{ medical.blood_pressure or '—' }}</span>
+          </div>
+          <div class="med-field">
+            <span class="med-label">Heart Rate</span>
+            <span class="med-value">{{ medical.heart_rate or '—' }} bpm</span>
+          </div>
+          <div class="med-field">
+            <span class="med-label">Sugar Level (fasting)</span>
+            <span class="med-value">{{ medical.sugar_level or '—' }} mg/dL</span>
+          </div>
+          <div class="med-field">
+            <span class="med-label">Doctor Notes</span>
+            <span class="med-value">{{ medical.doctor_notes or '—' }}</span>
+          </div>
+          <div class="med-field">
+            <span class="med-label">Eligibility</span>
+            <span class="med-value
+              {{ 'text-success' if medical.eligibility_status == 'Verified' else 'text-danger' }}">
+              {{ medical.eligibility_status or '—' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p style="font-size:.78rem; color:var(--slate); margin-top:12px;">
+      Next update required by: <strong>{{ medical.next_update_due or 'N/A' }}</strong>
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+.optional-tag {
+  font-size:.72rem; background:#f1f5f9; color:#64748b;
+  padding:2px 7px; border-radius:20px; font-weight:400;
+  text-transform:lowercase; letter-spacing:0; margin-left:6px;
+}
+.field-hint {
+  font-size:.78rem; color:var(--slate,#64748b); margin-top:4px; display:block;
+}
+.med-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.med-section-title {
+  font-size:.72rem; text-transform:uppercase; letter-spacing:.08em;
+  color:var(--slate); margin-bottom:10px; font-weight:600;
+}
+.text-success { color: #16a34a; font-weight:600; }
+.text-danger  { color: #dc2626; font-weight:600; }
+@media (max-width:600px) { .med-two-col { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+function toggleOther(selectId, groupId) {
+  const val   = document.getElementById(selectId).value;
+  const group = document.getElementById(groupId);
+  group.style.display = val === 'Other' ? 'block' : 'none';
+}
+// Init on load
+window.addEventListener('DOMContentLoaded', () => {
+  toggleOther('chronic-select', 'chronic-other-group');
+  toggleOther('meds-select', 'meds-other-group');
+});
+</script>
+{% endblock %}

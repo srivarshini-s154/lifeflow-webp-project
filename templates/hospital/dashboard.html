@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block title %}Hospital Dashboard — LifeFlow{% endblock %}
+{% block content %}
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h1>{{ hospital.hospital_name if hospital else 'Hospital Dashboard' }}</h1>
+      <p class="sub">PIN: <strong>{{ hospital.pin_code if hospital else '—' }}</strong> &nbsp;&mdash;&nbsp; {{ hospital.city if hospital else '' }}</p>
+    </div>
+    {% if unread > 0 %}
+    <a href="{{ url_for('hospital_notifications') }}" class="notif-btn">{{ unread }} unread</a>
+    {% endif %}
+  </div>
+
+  {% if not hospital %}
+  <div class="alert alert-warning">
+    Please <a href="{{ url_for('hospital_profile') }}"><strong>complete your hospital profile</strong></a> to start using LifeFlow.
+  </div>
+  {% else %}
+
+  <div class="kpi-row">
+    <div class="kpi red"><span class="kpi-val">{{ requests|length }}</span><span class="kpi-lbl">My Requests</span></div>
+    <div class="kpi blue"><span class="kpi-val">{{ appointments|length }}</span><span class="kpi-lbl">Appointments</span></div>
+    <div class="kpi green"><span class="kpi-val">{{ matched_donors|length }}</span><span class="kpi-lbl">Donors in PIN</span></div>
+    <div class="kpi purple"><span class="kpi-val">{{ inventory|length }}</span><span class="kpi-lbl">Blood Types</span></div>
+  </div>
+
+  <!-- MATCHED DONORS IN PIN AREA -->
+  <div class="section-card">
+    <div class="sc-header">
+      <h3>Available Donors — PIN {{ hospital.pin_code }}</h3>
+      <a href="{{ url_for('matching_donors') }}" class="link-sm">Filter by group</a>
+    </div>
+    {% if matched_donors %}
+    <table class="tbl">
+      <thead><tr><th>Name</th><th>Blood Group</th><th>Phone</th><th>Status</th><th>Last Donated</th></tr></thead>
+      <tbody>
+        {% for d in matched_donors %}
+        <tr>
+          <td><strong>{{ d.full_name }}</strong></td>
+          <td><span class="bg-tag">{{ d.blood_group }}</span></td>
+          <td>{{ d.phone or '—' }}</td>
+          <td>
+            {% if d.status == 'Active' %}
+            <span class="status-verified">Active</span>
+            {% elif d.status == 'Inactive' %}
+            <span class="status-inactive">Inactive</span>
+            {% else %}
+            <span class="status-unverified">Unverified</span>
+            {% endif %}
+          </td>
+          <td>{{ d.last_donation_date or 'Never' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No available donors in PIN {{ hospital.pin_code }} yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="two-col">
+    <div class="section-card">
+      <h3 style="font-family:'Fraunces',serif;font-size:1rem;margin-bottom:12px;">Quick Actions</h3>
+      <div class="qa-list">
+        <a href="{{ url_for('hospital_profile') }}" class="qa">Edit Profile &amp; PIN</a>
+        <a href="{{ url_for('create_blood_request') }}" class="qa">Post Blood Request</a>
+        <a href="{{ url_for('manage_inventory') }}" class="qa">Manage Inventory</a>
+        <a href="{{ url_for('matching_donors') }}" class="qa">Search Donors by Group</a>
+        <a href="{{ url_for('hospital_appointments') }}" class="qa">All Appointments</a>
+        <a href="{{ url_for('hospital_requests') }}" class="qa">All My Requests</a>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="sc-header">
+        <h3>Blood Inventory</h3>
+        <a href="{{ url_for('manage_inventory') }}" class="link-sm">Manage</a>
+      </div>
+      {% if inventory %}
+      <div class="inv-grid">
+        {% for item in inventory %}
+        <div class="inv-cell {{ 'low' if item.units_available < 5 }}">
+          <span class="inv-bg">{{ item.blood_group }}</span>
+          <span class="inv-n">{{ item.units_available }}</span>
+          <span class="inv-u">units</span>
+          {% if item.units_available < 5 %}<span class="low-tag">Low</span>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="empty">No inventory yet. <a href="{{ url_for('manage_inventory') }}">Add stock</a></p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if requests %}
+  <div class="section-card">
+    <div class="sc-header">
+      <h3>Recent Blood Requests</h3>
+      <a href="{{ url_for('hospital_requests') }}" class="link-sm">View all</a>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Blood Group</th><th>PIN</th><th>Urgency</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for r in requests %}
+        <tr>
+          <td><span class="bg-tag">{{ r.blood_group }}</span></td>
+          <td><code>{{ r.pin_code }}</code></td>
+          <td><span class="urg-tag urg-{{ r.urgency.lower() }}">{{ r.urgency }}</span></td>
+          <td><span class="badge bdg-{{ r.status.lower() }}">{{ r.status }}</span></td>
+          <td>{{ r.created_at[:10] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if appointments %}
+  <div class="section-card">
+    <div class="sc-header">
+      <h3>Recent Appointments</h3>
+      <a href="{{ url_for('hospital_appointments') }}" class="link-sm">View all</a>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Donor</th><th>Blood Group</th><th>Availability</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td>{{ a.full_name }}</td>
+          <td><span class="bg-tag">{{ a.blood_group }}</span></td>
+          <td>{{ a.urgency or '—' }}</td>
+          <td><span class="badge bdg-{{ a.status.lower() }}">{{ a.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% endif %}
+</div>
+{% endblock %}

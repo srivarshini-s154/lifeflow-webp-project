@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Notifications — LifeFlow{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <h1>🔔 Hospital Notifications</h1>
+    <p class="sub">Appointment bookings and system alerts</p>
+  </div>
+  {% if notifs %}
+  <div class="notif-list">
+    {% for n in notifs %}
+    <div class="notif-card {{ 'unread' if not n.is_read }}">
+      <div class="notif-icon">{{ '🔴' if not n.is_read else '⚪' }}</div>
+      <div class="notif-body">
+        <strong>{{ n.title }}</strong>
+        <p>{{ n.message }}</p>
+        <small>{{ n.created_at[:16] }}</small>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="es-icon">🔕</div>
+    <h3>No notifications yet</h3>
+    <p>You'll be notified when donors book appointments at your hospital.</p>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+.notif-list { display: flex; flex-direction: column; gap: 10px; }
+.notif-card {
+  display: flex; align-items: flex-start; gap: 14px;
+  background: var(--surface, #fff);
+  border: 1.5px solid var(--border, #e2e8f0);
+  border-radius: 12px; padding: 16px 20px;
+  transition: box-shadow .15s;
+}
+.notif-card.unread {
+  border-color: #fca5a5;
+  background: #fff5f5;
+  box-shadow: 0 2px 8px rgba(220,38,38,.08);
+}
+.notif-icon { font-size: 1.1rem; margin-top: 2px; flex-shrink: 0; }
+.notif-body { flex: 1; }
+.notif-body strong { display: block; font-size: .95rem; color: var(--dark, #1e293b); margin-bottom: 3px; }
+.notif-body p { margin: 0 0 4px; font-size: .88rem; color: var(--slate, #64748b); line-height: 1.5; }
+.notif-body small { font-size: .78rem; color: #94a3b8; }
+</style>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Donation History — LifeFlow{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <h1>📜 Donation History</h1>
+    <p class="sub">Your complete blood donation record</p>
+  </div>
+  {% if history %}
+  <div class="section-card">
+    <table class="tbl">
+      <thead>
+        <tr><th>#</th><th>Hospital</th><th>Date</th><th>Blood Group</th><th>Units</th><th>Certificate No.</th></tr>
+      </thead>
+      <tbody>
+        {% for h in history %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ h.hospital_name }}</td>
+          <td>{{ h.donation_date }}</td>
+          <td><span class="bg-tag">{{ h.blood_group }}</span></td>
+          <td>{{ h.units_donated }}</td>
+          <td><code>{{ h.certificate_no or '—' }}</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="es-icon">🩸</div>
+    <h3>No donations yet</h3>
+    <p>Your donation history will appear here after your first donation is recorded by a hospital.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

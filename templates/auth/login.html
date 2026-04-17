@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Login — LifeFlow{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-icon-ring">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="1.8">
+          <path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402C1 3.799 4.068 2 6.988 2 9.143 2 11.017 3.049 12 4.609 12.983 3.049 14.857 2 17.012 2 19.932 2 23 3.799 23 7.191c0 4.105-5.37 8.863-11 14.402z"/>
+        </svg>
+      </div>
+      <h2>Welcome Back</h2>
+      <p>Sign in to your LifeFlow account</p>
+    </div>
+    <div class="auth-body">
+      <form method="POST">
+        <div class="fgroup">
+          <label>Username</label>
+          <input type="text" name="username" class="finput" placeholder="Enter username" required/>
+        </div>
+        <div class="fgroup">
+          <label>Password</label>
+          <input type="password" name="password" class="finput" placeholder="Enter password" required/>
+        </div>
+        <div class="auth-divider"></div>
+        <button type="submit" class="btn-auth">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          Sign In
+        </button>
+      </form>
+      <div class="demo-box" style="margin-top:14px;">
+        <strong>🔑 Demo Admin</strong>
+        Username: <code>admin</code> &nbsp;·&nbsp; Password: <code>admin123</code>
+      </div>
+      <p class="auth-foot">No account? <a href="{{ url_for('signup') }}">Create one free</a></p>
+      <div class="auth-security">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Secured with 256-bit encryption
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

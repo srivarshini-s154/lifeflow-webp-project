@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% block title %}Book Verification Appointment — LifeFlow{% endblock %}
+{% block content %}
+<div class="form-page" style="max-width:780px;">
+  <h2>Book Verification Appointment</h2>
+  <p class="sub">Select a hospital, choose a weekend date, and pick an available time slot. Verification appointments are available on weekends only.</p>
+
+  <div class="verification-note" style="margin-bottom:24px;">
+    ⚠️ <strong>Cancellation Policy:</strong> Cancelling an appointment will result in a <strong>7-day booking cooldown</strong>. Please only book if you are sure you can attend.
+  </div>
+
+  <script id="page-data" type="application/json">
+    {
+      "slotMap": {{ slot_map | tojson }},
+      "timeSlots": {{ time_slots | tojson }}
+    }
+  </script>
+
+  <form method="POST" class="form-card" id="ver-form">
+
+    <div class="fgroup">
+      <label>Step 1 — Select Hospital</label>
+      <select name="hospital_id" id="hospital-select" class="finput" required>
+        <option value="">Choose a hospital…</option>
+        {% for h in hospitals %}
+        <option value="{{ h.id }}" data-name="{{ h.hospital_name }} — {{ h.city }}, PIN {{ h.pin_code }}">
+          {{ h.hospital_name }} — {{ h.city }}, PIN {{ h.pin_code }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="fgroup" id="date-section" style="display:none;">
+      <label>Step 2 — Choose a Weekend Date</label>
+      <div class="date-grid" id="date-grid">
+        {% for d in weekend_dates %}
+        <button type="button"
+                class="date-btn"
+                data-date="{{ d.isoformat() }}">
+          <span class="date-day">{{ d.strftime('%a') }}</span>
+          <span class="date-num">{{ d.strftime('%d') }}</span>
+          <span class="date-mon">{{ d.strftime('%b') }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <input type="hidden" name="appt_date" id="appt-date-input" required/>
+    </div>
+
+    <div class="fgroup" id="slot-section" style="display:none;">
+      <label>Step 3 — Pick a Time Slot</label>
+      <div class="slot-note">🍽️ 12:00 PM – 2:00 PM is lunch break and unavailable.</div>
+      <div class="slot-grid" id="slot-grid">
+        {% for slot in time_slots %}
+        <button type="button" class="slot-btn" data-slot="{{ slot }}">{{ slot }}</button>
+        {% endfor %}
+      </div>
+      <input type="hidden" name="time_slot" id="time-slot-input" required/>
+    </div>
+
+    <div id="booking-summary" style="display:none;" class="booking-summary">
+      <div class="bs-icon">📋</div>
+      <div class="bs-details">
+        <strong id="bs-hospital">—</strong>
+        <span id="bs-datetime">—</span>
+      </div>
+    </div>
+
+    <div class="form-actions" id="submit-row" style="display:none;">
+      <button type="submit" class="btn btn-primary">Confirm Appointment</button>
+      <a href="{{ url_for('donor_dashboard') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<style>
+.date-grid { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+.date-btn {
+  display:flex; flex-direction:column; align-items:center;
+  padding:10px 14px; border:2px solid var(--border,#e2e8f0);
+  border-radius:10px; background:var(--surface,#fff);
+  cursor:pointer; transition:all .18s; min-width:64px; font-family:inherit;
+}
+.date-btn:hover:not(.booked-date) { border-color:var(--red,#e53e3e); background:#fff5f5; }
+.date-btn.selected { border-color:var(--red,#e53e3e); background:var(--red,#e53e3e); color:#fff; }
+.date-btn.booked-date { opacity:.4; cursor:not-allowed; background:#f7f7f7; text-decoration:line-through; }
+.date-day { font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:inherit; }
+.date-num { font-size:1.3rem; font-weight:700; line-height:1.2; color:inherit; }
+.date-mon { font-size:.7rem; color:inherit; opacity:.8; }
+.slot-note { font-size:.82rem; color:var(--slate,#64748b); margin-bottom:10px; }
+.slot-grid { display:flex; flex-wrap:wrap; gap:10px; }
+.slot-btn {
+  padding:10px 20px; border:2px solid var(--border,#e2e8f0);
+  border-radius:8px; background:var(--surface,#fff);
+  cursor:pointer; font-family:inherit; font-size:.9rem; transition:all .18s;
+}
+.slot-btn:hover:not(.taken) { border-color:var(--red,#e53e3e); background:#fff5f5; }
+.slot-btn.selected { border-color:var(--red,#e53e3e); background:var(--red,#e53e3e); color:#fff; }
+.slot-btn.taken {
+  background:#f1f5f9; color:#94a3b8;
+  border-color:#e2e8f0; cursor:not-allowed; text-decoration:line-through;
+}
+.booking-summary {
+  display:flex; align-items:center; gap:16px;
+  background:#f0fdf4; border:2px solid #86efac;
+  border-radius:10px; padding:16px 20px; margin-top:8px;
+}
+.bs-icon { font-size:1.8rem; }
+.bs-details { display:flex; flex-direction:column; gap:3px; }
+.bs-details strong { font-size:1rem; color:var(--dark,#1e293b); }
+.bs-details span { font-size:.88rem; color:var(--slate,#64748b); }
+</style>
+
+<script>
+(function () {
+  var pageData = JSON.parse(document.getElementById('page-data').textContent);
+  var slotMap  = pageData.slotMap;
+  var allSlots = pageData.timeSlots;
+
+  var selectedHospital = '';
+  var selectedDate     = '';
+
+  var hospitalSelect = document.getElementById('hospital-select');
+  var dateSection    = document.getElementById('date-section');
+  var slotSection    = document.getElementById('slot-section');
+  var submitRow      = document.getElementById('submit-row');
+  var summary        = document.getElementById('booking-summary');
+  var dateInput      = document.getElementById('appt-date-input');
+  var slotInput      = document.getElementById('time-slot-input');
+
+  hospitalSelect.addEventListener('change', function () {
+    selectedHospital = this.value;
+    selectedDate = '';
+    dateInput.value = '';
+    slotInput.value = '';
+    slotSection.style.display = 'none';
+    summary.style.display = 'none';
+    submitRow.style.display = 'none';
+
+    document.querySelectorAll('.date-btn').forEach(function (btn) {
+      btn.classList.remove('selected', 'booked-date');
+      var key    = selectedHospital + '|' + btn.dataset.date;
+      var booked = slotMap[key] || [];
+      if (booked.length >= allSlots.length) {
+        btn.classList.add('booked-date');
+        btn.title = 'Fully booked';
+      }
+    });
+
+    if (selectedHospital) {
+      dateSection.style.display = 'block';
+    }
+  });
+
+  document.querySelectorAll('.date-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (this.classList.contains('booked-date') || !selectedHospital) return;
+      document.querySelectorAll('.date-btn').forEach(function (b) { b.classList.remove('selected'); });
+      this.classList.add('selected');
+      selectedDate = this.dataset.date;
+      dateInput.value = selectedDate;
+      slotInput.value = '';
+      submitRow.style.display = 'none';
+      summary.style.display = 'none';
+      renderSlots();
+      slotSection.style.display = 'block';
+    });
+  });
+
+  function renderSlots() {
+    var key    = selectedHospital + '|' + selectedDate;
+    var booked = slotMap[key] || [];
+    document.querySelectorAll('.slot-btn').forEach(function (btn) {
+      btn.classList.remove('selected', 'taken');
+      if (booked.indexOf(btn.dataset.slot) !== -1) {
+        btn.classList.add('taken');
+        btn.title = 'Already booked';
+      }
+    });
+  }
+
+  document.querySelectorAll('.slot-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (this.classList.contains('taken')) return;
+      document.querySelectorAll('.slot-btn').forEach(function (b) { b.classList.remove('selected'); });
+      this.classList.add('selected');
+      slotInput.value = this.dataset.slot;
+
+      var hospName = hospitalSelect.options[hospitalSelect.selectedIndex].dataset.name;
+      document.getElementById('bs-hospital').textContent = hospName;
+      document.getElementById('bs-datetime').textContent = selectedDate + ' at ' + this.dataset.slot;
+      summary.style.display = 'flex';
+      submitRow.style.display = 'flex';
+    });
+  });
+})();
+</script>
+{% endblock %}
